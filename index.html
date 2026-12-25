@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#bfe3ee">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="罗马行程">
+<title>罗马圣诞行程 Rome Christmas Trip</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Noto+Sans+SC:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--sea:light-dark(#bfe3ee,#1d3e4c);--ink:light-dark(#13242e,#e8f0f2);--mute:light-dark(#5a6a72,#9fb2ba);--brown:light-dark(#a8551b,#e0965c);--route:light-dark(#d6127e,#ff5fb0);--card:light-dark(#fff,#132a35);--line:light-dark(#e3e3d6,#24414e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,"Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--route)}button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--route);outline-offset:2px}
+.en{color:var(--mute);font-size:.88em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--sea);padding:18px 16px 0;border-top:6px solid var(--brown)}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:clamp(30px,7vw,46px);line-height:1.05;margin:0;font-weight:800}
+h1 small{display:block;font-size:.42em;font-weight:600;color:var(--ink);opacity:.75;margin-top:6px}
+.tabs{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:16px 0 14px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;scroll-snap-align:start;min-height:56px;padding:8px 14px;border:2px solid var(--ink);border-radius:12px;background:var(--bg);cursor:pointer;text-align:left;line-height:1.2}
+.tab b{display:block;font-size:17px}.tab span{font-size:13px;color:var(--mute)}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg)}.tab[aria-selected=true] span{color:var(--bg);opacity:.8}
+.tab.today{box-shadow:0 0 0 3px var(--route)}
+</style>
+<header><div class="wrap">
+<h1>罗马 · 圣诞<small>Rome · Christmas — 12/25–12/30 2026 · 2 人 travelers</small></h1>
+<div class="tabs" id="tabs" role="tablist" aria-label="日期 Days"></div>
+</div></header>
+
+<style>
+main{padding:0 16px 40px}
+.grid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}.mapbox{position:sticky;top:12px}}
+.dayhead{padding:18px 0 6px}
+.dayhead h2{margin:0;font-size:clamp(24px,5vw,32px);line-height:1.1}
+.mapbox{background:var(--sea);border-radius:0 0 16px 16px;margin:0 -16px;padding:0 16px 14px}
+@media(min-width:860px){.mapbox{margin:18px 0 0;border-radius:16px;padding:12px}}
+svg#map{display:block;width:100%;height:auto;max-height:52vh;background:var(--bg);border-radius:12px}
+.mapnote{font-size:13px;color:var(--ink);opacity:.8;margin-top:8px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.pin{cursor:pointer}
+.gmap{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:center;min-height:48px;margin-top:10px;padding:8px 14px;border-radius:12px;background:var(--route);color:#fff;font-weight:800;text-decoration:none}.gmap span{font-weight:600;opacity:.9}
+</style>
+<main><div class="wrap">
+<div id="dayview">
+<div class="grid">
+<div>
+<div class="dayhead"><h2 id="dtitle"></h2><div class="en" id="dtitle-en"></div></div>
+<ol id="tl" class="tl"></ol>
+<div id="dnote"></div>
+</div>
+<div class="mapbox">
+<svg id="map" viewBox="0 0 1000 780" role="img" aria-label="罗马市中心示意地图 Schematic map of central Rome"></svg>
+<div class="mapnote"><span>示意图，按坐标绘制 Schematic, drawn from coordinates</span><span id="offmap"></span></div>
+</div>
+</div>
+
+<style>
+.tl{list-style:none;margin:0;padding:0;position:relative}
+.tl::before{content:"";position:absolute;left:21px;top:8px;bottom:8px;width:3px;background:var(--line)}
+.stop{position:relative;padding:0 0 14px 56px}
+.num{position:absolute;left:6px;top:12px;width:34px;height:34px;border-radius:50%;background:var(--bg);border:3px solid var(--route);color:var(--route);display:grid;place-items:center;font-weight:800;font-size:15px}
+.stop.off .num{border-color:var(--mute);color:var(--mute)}
+.card{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+.stop.on .card{border-color:var(--route);box-shadow:0 0 0 2px var(--route)}
+.time{font-weight:800;font-size:15px;color:var(--brown)}
+.time .en{font-weight:400}
+.it{margin-top:3px;font-size:14px;line-height:1.35}.it .itn{font-weight:700;font-style:italic;color:var(--brown)}.it .itn::before{content:'IT ';font-style:normal;font-size:11px;font-weight:800;letter-spacing:.02em;color:var(--mute)}.it .ipa{display:block;color:var(--mute);font-size:13px}.it .ipa::before{content:'读音 Say: '}
+.name{font-weight:800;font-size:18px;line-height:1.25;margin:2px 0}
+.desc{font-size:15px;margin:4px 0 0}
+.addr{font-size:14px;color:var(--mute);margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.badge{font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--route);color:#fff}
+.badge.wait{background:var(--brown)}
+.badge.walk{background:var(--sea);color:var(--ink)}
+.go{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;font-size:14px;font-weight:600;text-decoration:none;border:2px solid var(--route);border-radius:10px}
+.note{background:var(--card);border-left:5px solid var(--brown);border-radius:8px;padding:12px 14px;margin:6px 0 0;font-size:15px}
+.note b{color:var(--brown)}
+</style>
+
+<style>
+.info{margin-top:36px;border-top:6px solid var(--ink);padding-top:16px}
+.info h2{margin:0 0 4px;font-size:clamp(24px,5vw,32px);line-height:1.1}
+.ig{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-top:14px}
+.ic{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.ic h3{margin:0 0 6px;font-size:17px;color:var(--brown)}
+.ic p{margin:4px 0;font-size:15px}
+.copy{min-height:44px;padding:0 14px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);cursor:pointer;font-weight:600;margin-top:6px}
+.priv{font-size:13px;color:var(--mute);margin-top:14px}
+</style>
+<section class="info" id="info">
+<h2>行程信息 <span class="en">Trip info</span></h2>
+<div class="ig" id="ig"></div>
+<p class="priv">离线可用：首次打开后可加到主屏幕，没有网络也能看。Works offline once opened: add it to your home screen.</p>
+</section>
+</div>
+<style>
+#menupage{padding-top:18px}
+#menupage h2{margin:0;font-size:clamp(24px,5vw,32px);line-height:1.1}
+.mtip{background:var(--card);border-left:5px solid var(--brown);border-radius:8px;padding:10px 14px;margin:10px 0 4px;font-size:15px}
+.mcat{margin:22px 0 8px;font-size:20px;border-bottom:3px solid var(--ink);padding-bottom:3px}
+.mcat .en{font-size:15px;font-weight:600}
+.mg{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.dish{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+.dish:hover{border-color:var(--route)}
+.dish .itn{font-size:19px;font-weight:800;font-style:italic;color:var(--brown);line-height:1.2}
+.dish .say{font-size:14px;color:var(--mute);margin-top:2px}
+.dish .zh{font-size:17px;font-weight:800;margin-top:6px}
+.dish .d{font-size:14px;margin-top:2px}
+.dish .tag{display:inline-block;margin-top:6px;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--sea);color:var(--ink)}
+#show{position:fixed;inset:0;z-index:20;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+#show.on{display:flex}
+#show .big{font-size:clamp(40px,11vw,84px);font-weight:800;font-style:italic;line-height:1.05;color:var(--ink)}
+#show .say{font-size:20px;color:var(--mute);margin-top:14px}
+#show .zh{font-size:22px;margin-top:10px}
+#show .x{margin-top:28px;min-height:48px;padding:0 22px;border-radius:12px;border:2px solid var(--ink);background:var(--card);font-weight:800;cursor:pointer}
+</style>
+<section id="menupage" hidden>
+<h2>点菜 <span class="en">Ordering food in Rome</span></h2>
+<p class="mtip">点一下菜名，会全屏放大意大利文，直接给服务员看。Tap a dish to show its Italian name full-screen to the waiter. 大写音节是重音 CAPITALS mark the stressed syllable.</p>
+<div id="mlist"></div>
+</section>
+<div id="show" role="dialog" aria-modal="true" aria-label="给服务员看 Show the waiter"><div class="big" id="sbig"></div><div class="say" id="ssay"></div><div class="zh" id="szh"></div><button class="x" id="sx">关闭 Close</button></div>
+</div></main>
+
+<script>
+{
+const H={ll:[41.9067,12.4893],zh:'W Rome 酒店',en:'W Rome Hotel',addr:'Via Liguria 36, 00187 Roma'};
+const FCO='Via dell\'Aeroporto di Fiumicino 320, 00054 Fiumicino RM';
+const days=[
+{id:'d1',d:'2026-12-25',md:'12/25',wz:'周五',we:'Fri',zh:'飞行日',en:'Travel day',stops:[
+{t:'傍晚',te:'Evening',zh:'飞往罗马',en:'Fly to Rome',desc:'过夜航班，机上用餐、补觉。Overnight flight — eat and sleep on board.',addr:'1 Harborside Dr, East Boston, MA 02128',off:'波士顿 Boston',st:'b'}]},
+{id:'d2',d:'2026-12-26',md:'12/26',wz:'周六',we:'Sat',zh:'抵达 + 古城中心 & 圣诞灯',en:'Arrival · historic centre & Christmas lights',stops:[
+{t:'上午',te:'Morning',zh:'落地菲乌米奇诺机场',en:'Land at Fiumicino (FCO)',desc:'出关后找举牌接机的私人接送司机，直接去酒店寄存行李。After customs, meet the private transfer driver holding a sign; drop bags at the hotel.',addr:FCO,off:'机场 Airport ~25 km',st:'b'},
+{t:'中午',te:'Midday',zh:'午餐、补觉',en:'Lunch and a nap',desc:'面包店买块潘妮托妮 Panettone 配咖啡。Grab panettone and a coffee at a bakery.'},
+{t:'15:00',te:'3:00 PM',zh:'W Rome 办入住',en:'Check in at W Rome',addr:H.addr,ll:H.ll,st:'b'},
+{t:'15:45',te:'3:45 PM',zh:'万神殿（外观）',en:'Pantheon (outside)',addr:'Piazza della Rotonda, 00186 Roma',ll:[41.8986,12.4769]},
+{t:'16:15',te:'4:15 PM',zh:'纳沃娜广场圣诞市集',en:'Piazza Navona Christmas market',desc:'木屋摊位、旋转木马、圣诞树和马槽；天黑亮灯后最热闹，尝烤栗子、牛轧糖。Stalls, carousel, tree and nativity; liveliest after dark — try roasted chestnuts and torrone.',addr:'Piazza Navona, 00186 Roma',ll:[41.8992,12.4731]},
+{t:'17:05',te:'5:05 PM',zh:'特雷维喷泉',en:'Trevi Fountain',desc:'投硬币。Toss a coin.',addr:'Piazza di Trevi, 00187 Roma',ll:[41.9009,12.4833]},
+{t:'17:30',te:'5:30 PM',zh:'晚餐：ADEVA Cucina Moderna',en:'Dinner: ADEVA Cucina Moderna',desc:'特雷维喷泉旁。Next to the Trevi Fountain.',addr:'Via dei Maroniti 29, 00187 Roma',ll:[41.9017,12.485],st:'b'},
+{t:'约 19:00',te:'~7:00 PM',zh:'科尔索大道圣诞灯',en:'Via del Corso lights',addr:'Via del Corso, 00186 Roma',ll:[41.902,12.481]},
+{t:'约 19:30',te:'~7:30 PM',zh:'西班牙台阶',en:'Spanish Steps',desc:'台阶下有圣诞马槽；步行约 10 分钟回酒店。Nativity at the foot of the steps; ~10 min walk back to the hotel.',addr:'Piazza di Spagna, 00187 Roma',ll:[41.906,12.4828]}],
+note:['圣斯蒂芬节假日，博物馆多关。纳沃娜约 16:45 亮灯后 16:50 出发，步行约 15 分钟到特雷维，17:30 吃晚餐。','St. Stephen\'s Day — many museums closed. Leave Navona ~4:50 pm after the lights come on; it\'s a 15-min walk to Trevi for 5:30 dinner.']},
+{id:'d3',d:'2026-12-27',md:'12/27',wz:'周日',we:'Sun',zh:'圣彼得大教堂 + 特拉斯提弗列',en:'St. Peter\'s + Trastevere',stops:[
+{t:'上午',te:'Morning',zh:'休整倒时差',en:'Rest, beat the jet lag',desc:'慢慢前往梵蒂冈。Head to the Vatican at an easy pace.',addr:H.addr,ll:H.ll},
+{t:'11:00',te:'AM',zh:'Borgo 区早午餐',en:'Brunch in Borgo',addr:'Borgo Pio, 00193 Roma',ll:[41.9043,12.4609]},
+{t:'12:15',te:'PM',zh:'圣彼得广场排队安检',en:'Queue for security at St. Peter\'s Square',desc:'中午三钟经人多；先看巨型圣诞树和马槽。Noon Angelus crowds; see the giant tree and nativity.',addr:'Piazza San Pietro, 00120 Città del Vaticano',ll:[41.9022,12.4573]},
+{t:'13:00',te:'1:00 PM',zh:'圣彼得大教堂',en:'St. Peter\'s Basilica',desc:'有登顶票可登穹顶。Dome if tickets allow.',addr:'Piazza San Pietro, 00120 Città del Vaticano',ll:[41.9022,12.4539],st:'b'},
+{t:'14:45',te:'2:45 PM',zh:'100 马槽展',en:'100 Presepi in Vaticano',desc:'贝尼尼柱廊下，各地风格的马槽；每天 10:00–19:00，免费。Under Bernini\'s colonnade; daily 10–19, free.',addr:'Colonnato del Bernini, Piazza San Pietro, 00120 Città del Vaticano',ll:[41.9024,12.4573],st:'f'},
+{t:'15:30',te:'3:30 PM',zh:'圣天使堡',en:'Castel Sant\'Angelo',desc:'周日开、周一关；可只看外观。Open Sunday, closed Monday; outside view is fine.',addr:'Lungotevere Castello 50, 00193 Roma',ll:[41.9031,12.4663],st:'w'},
+{t:'16:30',te:'4:30 PM',zh:'圣天使桥',en:'Ponte Sant\'Angelo',addr:'Ponte Sant\'Angelo, 00186 Roma',ll:[41.9016,12.4666]},
+{t:'16:45',te:'4:45 PM',zh:'协和大道看亮灯的圣诞树',en:'Lit tree from Via della Conciliazione',addr:'Via della Conciliazione, 00193 Roma',ll:[41.902,12.4608]},
+{t:'晚上',te:'Evening',zh:'特拉斯提弗列晚餐',en:'Dinner in Trastevere',desc:'石板巷 + 地道罗马小馆。Cobbled lanes and a classic trattoria.',addr:'Piazza di Santa Maria in Trastevere, 00153 Roma',ll:[41.8894,12.4703]}],
+note:['中午教皇念三钟经人多，12:15 到圣彼得广场留出安检时间。','The Pope\'s noon Angelus draws crowds — be at St. Peter\'s Square by 12:15 for security.']},
+{id:'d4',d:'2026-12-28',md:'12/28',wz:'周一',we:'Mon',zh:'梵蒂冈博物馆 + Christmas World',en:'Vatican Museums + Christmas World',stops:[
+{t:'上午',te:'Morning',zh:'普拉蒂区早餐',en:'Breakfast in Prati',addr:'Via Cola di Rienzo, 00192 Roma',ll:[41.9076,12.4636]},
+{t:'11:30',te:'AM',zh:'梵蒂冈博物馆入场',en:'Vatican Museums entry',addr:'Viale Vaticano snc, 00165 Roma',ll:[41.9065,12.4536],st:'b'},
+{t:'12:00',te:'PM',zh:'馆内午餐 + 参观',en:'Lunch inside + visit',desc:'拉斐尔房间、西斯廷礼拜堂天顶画，约 3–4 小时。Raphael Rooms and the Sistine ceiling, 3–4 hrs.',addr:'Viale Vaticano snc, 00165 Roma',ll:[41.9065,12.4536],st:'b'},
+{t:'16:00',te:'4:00 PM',zh:'人民广场圣诞树',en:'Piazza del Popolo Christmas tree',addr:'Piazza del Popolo, 00187 Roma',ll:[41.9107,12.4763]},
+{t:'16:30',te:'4:30 PM',zh:'平乔山观景台看日落',en:'Sunset from the Pincio terrace',addr:'Piazzale Napoleone I, 00197 Roma',ll:[41.9113,12.4797]},
+{t:'17:00',te:'5:00 PM',zh:'博尔盖塞公园 Christmas World',en:'Christmas World, Villa Borghese',desc:'灯光、小木屋、游乐项目；10:00–20:00，最后入场 18:00，门票约 €12 起。Lights, stalls and rides; last entry 6 pm, tickets from ~€12.',addr:'Piazzale delle Canestre, Villa Borghese, 00197 Roma',ll:[41.9122,12.4847],st:'t'},
+{t:'晚上',te:'Evening',zh:'晚餐',en:'Dinner',desc:'待定 To be decided.'}],
+note:['Christmas World 最后入场 18:00，出馆后别拖太久。','Christmas World last entry is 6 pm — don\'t linger after the museums.']},
+{id:'d5',d:'2026-12-29',md:'12/29',wz:'周二',we:'Tue',zh:'古罗马',en:'Ancient Rome',stops:[
+{t:'10:30',te:'AM',zh:'斗兽场 Full Experience',en:'Colosseum Full Experience',desc:'阁楼层 Attic + 竞技场 Arena。提前到达过安检。Arrive early for security.',addr:'Piazza del Colosseo 1, 00184 Roma',ll:[41.8902,12.4922],st:'b'},
+{t:'之后',te:'Then',zh:'古罗马广场 + 帕拉蒂尼山',en:'Roman Forum + Palatine Hill',desc:'联票；从斗兽场走提图斯凯旋门旁 Via Sacra 入口（导航按钮指向这里）。16:30 关门，约 16:00 从 Via Petroselli 出口出来。Same ticket; enter via Via Sacra by the Arch of Titus. Closes 4:30 pm — exit at Via Petroselli around 4 pm.',addr:'Largo della Salara Vecchia 5/6, 00186 Roma',ll:[41.8907,12.4886]},
+{t:'约 16:15',te:'~4:15 PM',zh:'真理之口',en:'Bocca della Verità (Mouth of Truth)',desc:'Santa Maria in Cosmedin 门廊下，《罗马假日》取景地；每天 9:30–13:00、14:00–17:50。Under the church porch, from Roman Holiday; daily 9:30–13:00, 14:00–17:50.',addr:'Piazza della Bocca della Verità 18, 00186 Roma',ll:[41.8881,12.4814],st:'f'},
+{t:'约 16:45',te:'~4:45 PM',zh:'卡比托利欧广场 + 博物馆',en:'Campidoglio + Capitoline Museums',addr:'Piazza del Campidoglio 1, 00186 Roma',ll:[41.8934,12.4828]},
+{t:'约 17:30',te:'~5:30 PM',zh:'维托里亚诺观景台 + 威尼斯广场',en:'Vittoriano terrace + Piazza Venezia',addr:'Piazza Venezia, 00186 Roma',ll:[41.8946,12.4831]},
+{t:'晚上',te:'Evening',zh:'告别大餐',en:'Farewell dinner',desc:'cacio e pepe / carbonara / saltimbocca'}],
+note:['古罗马广场 16:30 关门，真理之口 17:50 关门，下午别拖太晚。','The Forum closes at 4:30 pm and the Mouth of Truth at 5:50 pm — don\'t leave it late.']},
+{id:'d6',d:'2026-12-30',md:'12/30',wz:'周三',we:'Wed',zh:'返程',en:'Fly home',stops:[
+{t:'早上',te:'Early',zh:'酒店早餐（已含）',en:'Hotel breakfast (included)',addr:H.addr,ll:H.ll},
+{t:'上午',te:'Morning',zh:'退房，等私人接送',en:'Check out, private transfer',desc:'告诉前台在等私人接送。Tell the front desk you\'re waiting for a private transfer.',addr:H.addr,ll:H.ll,st:'p'},
+{t:'中午',te:'Midday',zh:'飞离罗马，经纽约转机',en:'Fly out of Rome, connecting in New York',addr:FCO,off:'机场 Airport ~25 km',st:'b'},
+{t:'JFK',te:'Layover',zh:'纽约 JFK 转机',en:'Change planes at JFK',addr:'JFK Airport, Queens, NY 11430',off:'纽约 New York'},
+{t:'晚上',te:'Evening',zh:'纽约 JFK → 波士顿',en:'JFK → Boston',addr:'1 Harborside Dr, East Boston, MA 02128',off:'波士顿 Boston',st:'b'}],
+note:['上午不安排景点，按接送公司确认的时间在大堂等。','No sightseeing — wait in the lobby at the pickup time the transfer company confirms.']}
+];
+const info=[
+['航班 Flights','去程 Out: 12/25 波士顿 → 罗马 FCO（过夜航班）','回程 Back: 12/30 罗马 FCO → 纽约 JFK → 波士顿'],
+['酒店 Hotel','W Rome · Via Liguria 36, 00187 Roma','电话 Phone +39 06 894121','入住 In 12/26 15:00 · 退房 Out 12/30 12:00','含早餐 + $50 餐饮额度 Breakfast + $50 F&B credit'],
+['接送 Transfers','Your Private Italy','+39 089 935 5288','transfers@yourprivateitaly.com','行李上限 2 托运 + 2 随身 Max 2 suitcases + 2 carry-ons'],
+['圣诞美食 Christmas food','潘妮托妮 Panettone：圣诞甜面包，配咖啡','罗马黄金面包 Pangiallo Romano：蜂蜜果干，手工面包店找','牛轧糖 Torrone、烤栗子 Caldarroste：纳沃娜市集','Struffoli：那不勒斯蜂蜜小面球'],
+['实用 Essentials','紧急电话 Emergency: 112','天气 Weather: 白天 13–15°C，夜 5–7°C，带伞 bring an umbrella','欧盟 EES 入境录指纹和照片 EU entry takes fingerprints + photo']
+];
+const IT={
+'落地菲乌米奇诺机场':['Aeroporto di Fiumicino','ah-eh-roh-POR-toh dee fyoo-mee-CHEE-noh'],
+'W Rome 办入住':['W Rome, Via Liguria','VEE-ah lee-GOO-ree-ah'],
+'W Rome 酒店':['W Rome, Via Liguria','VEE-ah lee-GOO-ree-ah'],
+'休整倒时差':['W Rome, Via Liguria','VEE-ah lee-GOO-ree-ah'],
+'酒店早餐（已含）':['W Rome, Via Liguria','VEE-ah lee-GOO-ree-ah'],
+'退房，等私人接送':['W Rome, Via Liguria','VEE-ah lee-GOO-ree-ah'],
+'万神殿（外观）':['Pantheon','PAHN-teh-on'],
+'纳沃娜广场圣诞市集':['Mercatino di Natale di Piazza Navona','mer-kah-TEE-noh dee nah-TAH-leh · PYAHT-tsah nah-VOH-nah'],
+'特雷维喷泉':['Fontana di Trevi','fon-TAH-nah dee TREH-vee'],
+'晚餐：ADEVA Cucina Moderna':['ADEVA Cucina Moderna','ah-DEH-vah koo-CHEE-nah moh-DER-nah'],
+'科尔索大道圣诞灯':['Via del Corso','VEE-ah del KOR-soh'],
+'西班牙台阶':['Scalinata di Trinità dei Monti · Piazza di Spagna','skah-lee-NAH-tah dee tree-nee-TAH day MON-tee · PYAHT-tsah dee SPAHN-yah'],
+'Borgo 区早午餐':['Borgo Pio','BOR-goh PEE-oh'],
+'圣彼得广场排队安检':['Piazza San Pietro','PYAHT-tsah sahn PYEH-troh'],
+'圣彼得大教堂':['Basilica di San Pietro','bah-ZEE-lee-kah dee sahn PYEH-troh'],
+'100 马槽展':['100 Presepi in Vaticano','CHEN-toh preh-ZEH-pee een vah-tee-KAH-noh'],
+'圣天使堡':['Castel Sant\'Angelo','kahs-TEL sahn-TAHN-jeh-loh'],
+'圣天使桥':['Ponte Sant\'Angelo','PON-teh sahn-TAHN-jeh-loh'],
+'协和大道看亮灯的圣诞树':['Via della Conciliazione','VEE-ah DEL-lah kon-chee-lyah-TSYOH-neh'],
+'特拉斯提弗列晚餐':['Trastevere','trahs-TEH-veh-reh'],
+'普拉蒂区早餐':['Prati · Via Cola di Rienzo','PRAH-tee · KOH-lah dee RYEN-tsoh'],
+'梵蒂冈博物馆入场':['Musei Vaticani','moo-ZAY vah-tee-KAH-nee'],
+'馆内午餐 + 参观':['Musei Vaticani · Cappella Sistina','moo-ZAY vah-tee-KAH-nee · kahp-PEL-lah sees-TEE-nah'],
+'人民广场圣诞树':['Piazza del Popolo','PYAHT-tsah del POH-poh-loh'],
+'平乔山观景台看日落':['Terrazza del Pincio','ter-RAHT-tsah del PEEN-choh'],
+'博尔盖塞公园 Christmas World':['Villa Borghese','VEEL-lah bor-GEH-zeh'],
+'斗兽场 Full Experience':['Colosseo','koh-los-SEH-oh'],
+'古罗马广场 + 帕拉蒂尼山':['Foro Romano e Palatino','FOH-roh roh-MAH-noh eh pah-lah-TEE-noh'],
+'真理之口':['Bocca della Verità','BOK-kah DEL-lah veh-ree-TAH'],
+'卡比托利欧广场 + 博物馆':['Piazza del Campidoglio · Musei Capitolini','kahm-pee-DOHL-yoh · moo-ZAY kah-pee-toh-LEE-nee'],
+'维托里亚诺观景台 + 威尼斯广场':['Vittoriano · Piazza Venezia','veet-toh-RYAH-noh · PYAHT-tsah veh-NEH-tsyah'],
+'飞离罗马，经纽约转机':['Aeroporto di Fiumicino','ah-eh-roh-POR-toh dee fyoo-mee-CHEE-noh']
+};
+const MENU=[
+['常用句子','Useful phrases',[
+['Un tavolo per due, per favore','oon TAH-voh-loh per DOO-eh, per fah-VOH-reh','两位，谢谢','A table for two, please.'],
+['Ho una prenotazione a nome …','oh OO-nah preh-noh-tah-TSYOH-neh ah NOH-meh …','我有预订，名字是……','I have a reservation under… (add your surname).'],
+['Il menù, per favore','eel meh-NOO, per fah-VOH-reh','请给我菜单','The menu, please.'],
+['Vorrei…','vor-RAY','我想要……','I would like… (add the dish name).'],
+['Senza…','SEN-tsah','不要……（不加）','Without… e.g. senza formaggio = no cheese.'],
+['Che cosa ci consiglia?','keh KOH-zah chee kon-SEEL-yah','你推荐什么？','What do you recommend?'],
+['Il conto, per favore','eel KON-toh, per fah-VOH-reh','买单，谢谢','The bill, please.'],
+['Posso pagare con la carta?','POS-soh pah-GAH-reh kon lah KAR-tah','可以刷卡吗？','Can I pay by card?'],
+['Buonissimo! Grazie!','bwoh-NEES-see-moh! GRAHT-tsyeh!','太好吃了！谢谢！','Delicious! Thank you!']]],
+['前菜','Antipasti · starters',[
+['Supplì','soop-PLEE','罗马炸饭团','Fried rice ball with tomato sauce and a stretchy mozzarella centre. Classic Roman street snack.','罗马特色 Roman'],
+['Fiori di zucca fritti','FYOH-ree dee TSOOK-kah FREET-tee','炸南瓜花','Courgette flowers stuffed with mozzarella and anchovy, battered and fried.'],
+['Carciofi alla giudia','kar-CHOH-fee AHL-lah JOO-dyah','犹太式炸洋蓟','Whole artichoke fried until crisp like a flower; from Rome\'s Jewish Ghetto.','罗马特色 Roman'],
+['Carciofi alla romana','kar-CHOH-fee AHL-lah roh-MAH-nah','罗马式炖洋蓟','Artichokes slowly braised with mint, garlic and olive oil.','冬季 Winter'],
+['Puntarelle','poon-tah-REL-leh','罗马菊苣沙拉','Crunchy chicory shoots with an anchovy, garlic and lemon dressing.','冬季 Winter'],
+['Bruschetta','broos-KET-tah','意式烤面包片','Toasted bread rubbed with garlic, topped with tomato and olive oil. Say "sk", not "sh".'],
+['Tagliere di salumi e formaggi','tahl-YEH-reh dee sah-LOO-mee eh for-MAHJ-jee','冷肉奶酪拼盘','Board of cured meats and cheeses to share.']]],
+['意面','Primi · pasta',[
+['Cacio e pepe','KAH-choh eh PEH-peh','黑胡椒芝士面','Pasta with pecorino cheese and lots of black pepper, creamy but with no cream.','罗马特色 Roman'],
+['Carbonara','kar-boh-NAH-rah','培根蛋黄面','Egg yolk, pecorino, black pepper and crispy guanciale (cured pork cheek). No cream.','罗马特色 Roman'],
+['Amatriciana','ah-mah-tree-CHAH-nah','番茄猪脸肉面','Tomato sauce with guanciale and pecorino, often on bucatini.','罗马特色 Roman'],
+['Gricia','GREE-chah','猪脸肉芝士面','Guanciale, pecorino and pepper: like amatriciana without the tomato.','罗马特色 Roman'],
+['Fettuccine al ragù','fet-tooch-CHEE-neh ahl rah-GOO','肉酱宽面','Flat egg pasta with slow-cooked meat sauce.']]],
+['主菜','Secondi · mains',[
+['Saltimbocca alla romana','sahl-teem-BOK-kah AHL-lah roh-MAH-nah','罗马式火腿鼠尾草小牛肉','Thin veal topped with prosciutto and sage, pan-fried in butter and white wine.','罗马特色 Roman'],
+['Abbacchio scottadito','ahb-BAHK-kyoh skot-tah-DEE-toh','炭烤小羊排','Grilled baby lamb chops; the name means "burn your fingers".','罗马特色 Roman'],
+['Coda alla vaccinara','KOH-dah AHL-lah vahch-chee-NAH-rah','番茄炖牛尾','Oxtail stewed for hours in tomato and celery.','罗马特色 Roman'],
+['Trippa alla romana','TREEP-pah AHL-lah roh-MAH-nah','罗马式番茄牛肚','Tripe in tomato sauce with mint and pecorino.'],
+['Filetti di baccalà','fee-LET-tee dee bahk-kah-LAH','炸鳕鱼条','Battered, fried salt-cod fillets.'],
+['Pollo alla romana','POL-loh AHL-lah roh-MAH-nah','罗马甜椒炖鸡','Chicken stewed with peppers and tomato.']]],
+['配菜','Contorni · sides',[
+['Cicoria ripassata','chee-KOH-ryah ree-pahs-SAH-tah','蒜炒菊苣','Bitter chicory greens sautéed with garlic and chilli.'],
+['Patate al forno','pah-TAH-teh ahl FOR-noh','烤土豆','Oven-roasted potatoes with rosemary.'],
+['Insalata mista','een-sah-LAH-tah MEES-tah','什锦沙拉','Mixed salad; dress it yourself with oil and vinegar.']]],
+['披萨','Pizza',[
+['Pizza Margherita','PEET-tsah mar-geh-REE-tah','玛格丽特披萨','Tomato, mozzarella and basil. Roman pizza is thin and crispy.'],
+['Pizza al taglio','PEET-tsah ahl TAHL-yoh','按块称重披萨','Rectangular slices sold by weight; point and say how big.'],
+['Pizza bianca','PEET-tsah BYAHN-kah','白披萨','No tomato: olive oil and salt, sometimes with mortadella inside.']]],
+['甜点','Dolci · desserts',[
+['Tiramisù','tee-rah-mee-SOO','提拉米苏','Coffee-soaked biscuits layered with mascarpone cream and cocoa.'],
+['Maritozzo con la panna','mah-ree-TOT-tsoh kon lah PAHN-nah','罗马奶油面包','Soft sweet bun split and filled with whipped cream; a Roman breakfast.','罗马特色 Roman'],
+['Panna cotta','PAHN-nah KOT-tah','意式奶冻','Set cream pudding, usually with berry or caramel sauce.'],
+['Gelato','jeh-LAH-toh','意式冰淇淋','Ask for "una coppetta" (cup) or "un cono" (cone) and pick 2–3 flavours.'],
+['Panettone','pah-net-TOH-neh','潘妮托妮','Tall Christmas sweet bread with raisins and candied peel.','圣诞 Christmas'],
+['Pangiallo romano','pahn-JAHL-loh roh-MAH-noh','罗马黄金面包','Roman Christmas cake with honey, dried fruit and nuts.','圣诞 Christmas'],
+['Torrone','tor-ROH-neh','牛轧糖','Nougat with almonds or hazelnuts.','圣诞 Christmas']]],
+['饮品','Bevande · drinks',[
+['Un caffè','oon kahf-FEH','意式浓缩咖啡','"Caffè" means espresso. Drink it standing at the bar like locals.'],
+['Cappuccino','kahp-poo-CHEE-noh','卡布奇诺','Italians usually drink it only in the morning.'],
+['Caffè macchiato','kahf-FEH mahk-KYAH-toh','玛奇朵','Espresso with a dash of milk foam.'],
+['Acqua naturale / frizzante','AHK-kwah nah-too-RAH-leh / freet-TSAHN-teh','静水 / 气泡水','Still / sparkling water, usually by the bottle.'],
+['Vino della casa, rosso / bianco','VEE-noh DEL-lah KAH-zah, ROS-soh / BYAHN-koh','店酿红 / 白葡萄酒','House wine, often by the carafe: un quarto (¼ litre) or mezzo litro (½ litre).'],
+['Spritz','SPREETS','开胃鸡尾酒','Aperol or Campari with prosecco and soda; the classic pre-dinner drink.']]]
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const N={[H.addr]:'W Rome',[FCO]:'Rome Fiumicino Airport FCO','1 Harborside Dr, East Boston, MA 02128':'Boston Logan International Airport','JFK Airport, Queens, NY 11430':'John F. Kennedy International Airport','Piazza della Rotonda, 00186 Roma':'Pantheon','Piazza di Spagna, 00187 Roma':'Spanish Steps','Piazza di Trevi, 00187 Roma':'Trevi Fountain','Via dei Maroniti 29, 00187 Roma':'ADEVA Cucina Moderna','Piazza San Pietro, 00120 Città del Vaticano':'St. Peter\'s Basilica','Lungotevere Castello 50, 00193 Roma':'Castel Sant\'Angelo','Piazza di Santa Maria in Trastevere, 00153 Roma':'Santa Maria in Trastevere','Viale Vaticano snc, 00165 Roma':'Vatican Museums entrance','Piazzale delle Canestre, Villa Borghese, 00197 Roma':'Christmas World Villa Borghese','Piazzale Napoleone I, 00197 Roma':'Terrazza del Pincio','Colonnato del Bernini, Piazza San Pietro, 00120 Città del Vaticano':'100 Presepi in Vaticano','Piazza del Colosseo 1, 00184 Roma':'Colosseum','Piazza del Campidoglio 1, 00186 Roma':'Capitoline Museums','Piazza Venezia, 00186 Roma':'Vittoriano Altare della Patria','Piazza della Bocca della Verità 18, 00186 Roma':'Bocca della Verità'};
+const Q={'Largo della Salara Vecchia 5/6, 00186 Roma':'Arco di Tito, Via Sacra, 00186 Roma'};
+const gm=a=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(Q[a]||(N[a]?N[a]+', '+a:a));
+const B=[41.8855,41.9155,12.4485,12.506],K=Math.cos(41.9*Math.PI/180);
+const W=1000,Hh=Math.round(W*(B[1]-B[0])/((B[3]-B[2])*K));
+const P=([la,lo])=>[(lo-B[2])/(B[3]-B[2])*W,(B[1]-la)/(B[1]-B[0])*Hh];
+const map=document.getElementById('map');map.setAttribute('viewBox','0 0 '+W+' '+Hh);
+const tiber=[[41.9165,12.4688],[41.9115,12.4705],[41.906,12.4702],[41.9035,12.4683],[41.9016,12.4666],[41.8995,12.4648],[41.8965,12.4662],[41.8925,12.4705],[41.8905,12.4775],[41.8875,12.479],[41.884,12.4782]];
+const all=[];days.forEach(d=>d.stops.forEach(s=>s.ll&&all.push(s.ll)));
+let cur=null,sel=-1;
+function drawMap(d){
+ const pts=d.stops.map((s,i)=>s.ll?{i,p:P(s.ll),s}:null).filter(Boolean);
+ const uniq=[];pts.forEach(o=>{const k=o.p.join();const u=uniq.find(x=>x.k===k);u?u.n.push(o.i+1):uniq.push({k,p:o.p,n:[o.i+1],s:o.s,i:o.i})});
+ const route=pts.map(o=>o.p.map(v=>v.toFixed(1)).join(',')).join(' ');
+ const hp=P(H.ll);
+ const lab=[['梵蒂冈 Vatican',41.9045,12.4535],['特拉斯提弗列 Trastevere',41.8875,12.4665],['古罗马 Ancient Rome',41.8868,12.4925],['博尔盖塞 Borghese',41.9145,12.486]];
+ map.innerHTML=
+ '<rect width="'+W+'" height="'+Hh+'" fill="var(--bg)"/>'+
+ '<polyline points="'+tiber.map(P).map(p=>p.join(',')).join(' ')+'" fill="none" stroke="var(--sea)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>'+
+ (()=>{const p=P([41.909,12.4688]);return '<text x="'+(p[0]-12)+'" y="'+p[1]+'" font-size="20" fill="var(--mute)" text-anchor="end" font-style="italic">台伯河 Tiber</text>'})()+
+ lab.map(([t,a,b])=>{const p=P([a,b]);return '<text x="'+p[0]+'" y="'+p[1]+'" font-size="19" fill="var(--brown)" text-anchor="middle" font-weight="600">'+t+'</text>'}).join('')+
+ all.map(ll=>{const p=P(ll);return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="5" fill="var(--line)"/>'}).join('')+
+ '<rect x="'+(hp[0]-15)+'" y="'+(hp[1]-15)+'" width="30" height="30" rx="6" fill="var(--ink)"/><text x="'+hp[0]+'" y="'+(hp[1]+7)+'" font-size="20" font-weight="800" fill="var(--bg)" text-anchor="middle">W</text>'+
+ (pts.length>1?'<polyline points="'+route+'" fill="none" stroke="var(--route)" stroke-width="4" stroke-dasharray="10 8" stroke-linejoin="round"/>':'')+
+ uniq.map(u=>{const on=u.n.includes(sel+1);const r=on?24:19;const t=u.n.join('·');
+  return '<g class="pin" data-i="'+u.i+'" tabindex="0" role="button" aria-label="'+esc(u.s.zh+' '+u.s.en)+'"><circle cx="'+u.p[0]+'" cy="'+u.p[1]+'" r="'+r+'" fill="'+(on?'var(--route)':'var(--bg)')+'" stroke="var(--route)" stroke-width="4"/><text x="'+u.p[0]+'" y="'+(u.p[1]+6)+'" font-size="'+(t.length>2?14:18)+'" font-weight="800" text-anchor="middle" fill="'+(on?'#fff':'var(--route)')+'">'+t+'</text>'+
+  (on?'<text x="'+u.p[0]+'" y="'+(u.p[1]-32)+'" font-size="21" font-weight="800" text-anchor="middle" fill="var(--ink)" stroke="var(--bg)" stroke-width="6" paint-order="stroke">'+esc(u.s.zh)+'</text>':'')+'</g>'}).join('');
+ const off=d.stops.filter(s=>s.off).map(s=>s.off);
+ document.getElementById('offmap').textContent=off.length?'不在图上 Off map: '+[...new Set(off)].join(', '):'';
+}
+function badge(st){return st==='b'?'<span class="badge">已订 Booked</span>':st==='t'?'<span class="badge wait">待订 To book</span>':st==='f'?'<span class="badge walk">免费 Free</span>':st==='p'?'<span class="badge wait">待确认 Pending</span>':st==='w'?'<span class="badge walk">现场购票 Walk-up</span>':''}
+function render(){
+ const d=cur;
+ document.getElementById('dtitle').textContent=d.md+' '+d.wz+' · '+d.zh;
+ document.getElementById('dtitle-en').textContent=d.we+' · '+d.en;
+ document.getElementById('tl').innerHTML=d.stops.map((s,i)=>
+ '<li class="stop'+(s.ll?'':' off')+(i===sel?' on':'')+'" id="s'+i+'"><span class="num">'+(i+1)+'</span><div class="card" data-i="'+i+'" tabindex="0" role="button">'+
+ '<div class="time">'+esc(s.t)+' <span class="en">'+esc(s.te)+'</span></div>'+
+ '<div class="name">'+esc(s.zh)+'</div><div class="en">'+esc(s.en)+'</div>'+
+ (IT[s.zh]?'<div class="it"><span class="itn">'+esc(IT[s.zh][0])+'</span> <span class="ipa">'+esc(IT[s.zh][1])+'</span></div>':'')+
+ (s.desc?'<p class="desc">'+esc(s.desc)+'</p>':'')+
+ (s.addr?'<div class="addr">'+esc(s.addr)+'</div>':'')+
+ '<div class="row">'+badge(s.st)+(s.addr?'<a class="go" href="'+gm(s.addr)+'" target="_blank" rel="noopener">导航 Map ↗</a>':'')+'</div></div></li>').join('');
+ document.getElementById('dnote').innerHTML=d.note?'<p class="note"><b>提醒 Note：</b>'+esc(d.note[0])+'<br><span class="en">'+esc(d.note[1])+'</span></p>':'';
+ drawMap(d);
+ document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.id===d.id));
+}
+function pick(i,scroll){sel=sel===i?-1:i;render();if(scroll&&sel>=0)document.getElementById('s'+i).scrollIntoView({behavior:'smooth',block:'center'})}
+function go(id){cur=days.find(d=>d.id===id)||days[0];sel=-1;render()}
+const n=new Date(),today=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');
+document.getElementById('tabs').innerHTML=days.map(d=>'<button class="tab'+(d.d===today?' today':'')+'" role="tab" data-id="'+d.id+'"><b>'+d.md+' '+d.wz+'</b><span>'+esc(d.zh)+'</span></button>').join('')+'<button class="tab" role="tab" data-id="menu"><b>点菜</b><span>Menu</span></button>';
+document.getElementById('ig').innerHTML=info.map(c=>'<div class="ic"><h3>'+esc(c[0])+'</h3>'+c.slice(1).map(p=>'<p>'+esc(p)+'</p>').join('')+'</div>').join('')+
+ '<div class="ic"><h3>复制全部 Copy all</h3><p>复制行程文字，便于发给同行人。Copy the trip as text to send to your travel partner.</p><button class="copy" id="cp">复制 Copy</button></div>';
+document.getElementById('tabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(t){location.hash=t.dataset.id}});
+document.getElementById('tl').addEventListener('click',e=>{if(e.target.closest('a'))return;const c=e.target.closest('.card');if(c)pick(+c.dataset.i,false)});
+document.getElementById('tl').addEventListener('keydown',e=>{const c=e.target.closest('.card');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(+c.dataset.i,false)}});
+map.addEventListener('click',e=>{const g=e.target.closest('.pin');if(g)pick(+g.dataset.i,true)});
+map.addEventListener('keydown',e=>{const g=e.target.closest('.pin');if(g&&e.key==='Enter')pick(+g.dataset.i,true)});
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;const i=days.indexOf(cur);if(e.key==='ArrowRight'&&i<days.length-1)location.hash=days[i+1].id;if(e.key==='ArrowLeft'&&i>0)location.hash=days[i-1].id});
+document.getElementById('cp').addEventListener('click',async e=>{
+ const txt=days.map(d=>d.md+' '+d.wz+' '+d.zh+' / '+d.en+'\n'+d.stops.map(s=>'  '+s.t+'  '+s.zh+' / '+s.en+(s.addr?'\n     '+s.addr:'')).join('\n')).join('\n\n')+'\n\n'+info.map(c=>c.join('\n  ')).join('\n\n');
+ try{await navigator.clipboard.writeText(txt);e.target.textContent='已复制 Copied ✓'}catch(_){e.target.textContent='无法复制 Copy blocked'}});
+
+document.getElementById('mlist').innerHTML=MENU.map((c,ci)=>'<h3 class="mcat">'+esc(c[0])+' <span class="en">'+esc(c[1])+'</span></h3><div class="mg">'+c[2].map((m,mi)=>'<button class="dish" data-c="'+ci+'" data-m="'+mi+'"><div class="itn">'+esc(m[0])+'</div><div class="say">读音 Say: '+esc(m[1])+'</div><div class="zh">'+esc(m[2])+'</div><div class="d">'+esc(m[3])+'</div>'+(m[4]?'<span class="tag">'+esc(m[4])+'</span>':'')+'</button>').join('')+'</div>').join('');
+const show=document.getElementById('show');
+document.getElementById('mlist').addEventListener('click',e=>{const b=e.target.closest('.dish');if(!b)return;const m=MENU[+b.dataset.c][2][+b.dataset.m];document.getElementById('sbig').textContent=m[0];document.getElementById('ssay').textContent=m[1];document.getElementById('szh').textContent=m[2];show.classList.add('on');document.getElementById('sx').focus()});
+const hide=()=>show.classList.remove('on');
+document.getElementById('sx').addEventListener('click',hide);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
+const route=()=>{const h=location.hash.slice(1);const isM=h==='menu';document.getElementById("menupage").hidden=!isM;document.getElementById('dayview').hidden=isM;if(isM){document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.id==='menu'));const t=document.querySelector('.tab[data-id="menu"]');t&&t.scrollIntoView({block:'nearest',inline:'nearest'});scrollTo(0,0);return}const d=days.find(x=>x.id===h)||days.find(x=>x.d===today)||days[1];go(d.id);const t=document.querySelector('.tab[data-id="'+d.id+'"]');t&&t.scrollIntoView({block:'nearest',inline:'nearest'})};
+addEventListener('hashchange',route);route();
+}
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+</body>
+</html>
