@@ -77,6 +77,13 @@ svg#map{display:block;width:100%;height:auto;max-height:52vh;background:var(--bg
 .num{position:absolute;left:6px;top:12px;width:34px;height:34px;border-radius:50%;background:var(--bg);border:3px solid var(--route);color:var(--route);display:grid;place-items:center;font-weight:800;font-size:15px}
 .stop.off .num{border-color:var(--mute);color:var(--mute)}
 .card{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+.leg{position:relative;margin:-4px 0 8px;padding:6px 10px;border-radius:8px;background:var(--bg);border:1px dashed var(--line);font-size:13px;line-height:1.35}
+.leg b{font-weight:700}.leg span{color:var(--mute)}
+.leg::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--mute);vertical-align:1px}
+.leg.metro::before{background:var(--route)}.leg.car::before{background:var(--brown)}
+.leg.metro b{color:var(--route)}
+.stop.home{padding-bottom:6px}
+.sc{position:relative}.sc .num{left:-50px;top:12px}
 .stop.on .card{border-color:var(--route);box-shadow:0 0 0 2px var(--route)}
 .time{font-weight:800;font-size:15px;color:var(--brown)}
 .time .en{font-weight:400}
@@ -289,6 +296,38 @@ const MENU=[
 ['Vino della casa, rosso / bianco','VEE-noh DEL-lah KAH-zah, ROS-soh / BYAHN-koh','店酿红 / 白葡萄酒','House wine, often by the carafe: un quarto (¼ litre) or mezzo litro (½ litre).'],
 ['Spritz','SPREETS','开胃鸡尾酒','Aperol or Campari with prosecco and soda; the classic pre-dinner drink.']]]
 ];
+const GO={
+'12/26|中午':['私人接送 Private transfer','机场 → 酒店（已订）Airport → hotel (booked)','car'],
+'12/26|15:00':['步行 Walk','附近 Nearby','walk'],
+'12/26|15:45':['步行 Walk 1.8 km · 24 min','经西班牙台阶、科尔索大道（下坡）Via the Spanish Steps & Via del Corso, downhill','walk'],
+'12/26|16:15':['步行 Walk 0.4 km · 6 min','','walk'],
+'12/26|17:05':['步行 Walk 1.1 km · 15 min','','walk'],
+'12/26|17:30':['步行 Walk 0.2 km · 3 min','','walk'],
+'12/26|约 19:00':['步行 Walk 0.4 km · 6 min','','walk'],
+'12/26|约 19:30':['步行 Walk 0.6 km · 8 min','','walk'],
+'12/27|11:00':['地铁 A 线 Metro A','Barberini → Ottaviano，再步行 10 分钟 then walk 10 min','metro'],
+'12/27|12:15':['步行 Walk 0.5 km · 7 min','','walk'],
+'12/27|13:00':['同一广场 Same square','','walk'],
+'12/27|14:45':['同一广场 Same square','柱廊下 Under the colonnade','walk'],
+'12/27|15:30':['步行 Walk 1.0 km · 13 min','沿协和大道 Down Via della Conciliazione','walk'],
+'12/27|16:30':['步行 Walk 0.2 km · 3 min','','walk'],
+'12/27|16:45':['步行 Walk 0.6 km · 8 min','','walk'],
+'12/27|晚上':['步行 Walk 2.1 km · 28 min，或出租车 or taxi','沿台伯河 Along the Tiber','walk'],
+'12/28|上午':['地铁 A 线 Metro A','Barberini → Lepanto，再步行 5 分钟 then walk 5 min','metro'],
+'12/28|11:30':['步行 Walk 1.1 km · 14 min','','walk'],
+'12/28|16:00':['地铁 A 线 Metro A','Ottaviano → Flaminio，出站就是广场 exit at the square','metro'],
+'12/28|16:30':['步行 Walk 0.4 km · 5 min','上坡台阶 Steps uphill','walk'],
+'12/28|17:00':['步行 Walk 0.6 km · 7 min','穿过公园 Through the park','walk'],
+'12/29|10:30':['地铁 A + B 线 Metro A + B','Barberini → Termini，换 B 线 change to B → Colosseo','metro'],
+'12/29|之后':['步行 Walk 0.4 km · 5 min','到提图斯凯旋门入口 To the Arch of Titus entrance','walk'],
+'12/29|约 16:15':['步行 Walk 0.9 km · 11 min','走 Via Petroselli 出口 Leave by the Via Petroselli exit','walk'],
+'12/29|约 16:45':['步行 Walk 0.8 km · 10 min','','walk'],
+'12/29|约 17:30':['步行 Walk 0.2 km · 2 min','','walk'],
+'12/30|中午':['私人接送 Private transfer','酒店 → 机场（已订）Hotel → airport (booked)','car'],
+'12/30|JFK':['航班 Flight','','car'],
+'12/30|晚上':['航班 Flight','','car']
+};
+const HOME={'12/26':['步行 Walk 0.7 km · 9 min','上坡 Uphill'],'12/27':['出租车 Taxi 3.2 km','或 8 路电车到威尼斯广场再打车 or tram 8 to Piazza Venezia, then a taxi'],'12/28':['步行 Walk 0.9 km · 12 min',''],'12/29':['出租车 Taxi 1.9 km','或沿科尔索大道步行 25 分钟 or walk 25 min up Via del Corso']};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const N={[H.addr]:'W Rome',[FCO]:'Rome Fiumicino Airport FCO','1 Harborside Dr, East Boston, MA 02128':'Boston Logan International Airport','JFK Airport, Queens, NY 11430':'John F. Kennedy International Airport','Piazza della Rotonda, 00186 Roma':'Pantheon','Piazza di Spagna, 00187 Roma':'Spanish Steps','Piazza di Trevi, 00187 Roma':'Trevi Fountain','Via dei Maroniti 29, 00187 Roma':'ADEVA Cucina Moderna','Piazza San Pietro, 00120 Città del Vaticano':'St. Peter\'s Basilica','Lungotevere Castello 50, 00193 Roma':'Castel Sant\'Angelo','Piazza di Santa Maria in Trastevere, 00153 Roma':'Santa Maria in Trastevere','Viale Vaticano snc, 00165 Roma':'Vatican Museums entrance','Piazzale delle Canestre, Villa Borghese, 00197 Roma':'Christmas World Villa Borghese','Piazzale Napoleone I, 00197 Roma':'Terrazza del Pincio','Colonnato del Bernini, Piazza San Pietro, 00120 Città del Vaticano':'100 Presepi in Vaticano','Piazza del Colosseo 1, 00184 Roma':'Colosseum','Piazza del Campidoglio 1, 00186 Roma':'Capitoline Museums','Piazza Venezia, 00186 Roma':'Vittoriano Altare della Patria','Piazza della Bocca della Verità 18, 00186 Roma':'Bocca della Verità'};
 const Q={'Largo della Salara Vecchia 5/6, 00186 Roma':'Arco di Tito, Via Sacra, 00186 Roma'};
@@ -326,13 +365,13 @@ function render(){
  document.getElementById('dtitle').textContent=d.md+' '+d.wz+' · '+d.zh;
  document.getElementById('dtitle-en').textContent=d.we+' · '+d.en;
  document.getElementById('tl').innerHTML=d.stops.map((s,i)=>
- '<li class="stop'+(s.ll?'':' off')+(i===sel?' on':'')+'" id="s'+i+'"><span class="num">'+(i+1)+'</span><div class="card" data-i="'+i+'" tabindex="0" role="button">'+
+ '<li class="stop'+(s.ll?'':' off')+(i===sel?' on':'')+'" id="s'+i+'">'+(()=>{const g=GO[d.md+'|'+s.t];return g?'<div class="leg '+g[2]+'"><b>'+esc(g[0])+'</b>'+(g[1]?' <span>'+esc(g[1])+'</span>':'')+'</div>':''})()+'<div class="sc"><span class="num">'+(i+1)+'</span><div class="card" data-i="'+i+'" tabindex="0" role="button">'+
  '<div class="time">'+esc(s.t)+' <span class="en">'+esc(s.te)+'</span></div>'+
  '<div class="name">'+esc(s.zh)+'</div><div class="en">'+esc(s.en)+'</div>'+
  (IT[s.zh]?'<div class="it"><span class="itn">'+esc(IT[s.zh][0])+'</span> <span class="ipa">'+esc(IT[s.zh][1])+'</span></div>':'')+
  (s.desc?'<p class="desc">'+esc(s.desc)+'</p>':'')+
  (s.addr?'<div class="addr">'+esc(s.addr)+'</div>':'')+
- '<div class="row">'+badge(s.st)+(s.addr?'<a class="go" href="'+gm(s.addr)+'" target="_blank" rel="noopener">导航 Map ↗</a>':'')+'</div></div></li>').join('');
+ '<div class="row">'+badge(s.st)+(s.addr?'<a class="go" href="'+gm(s.addr)+'" target="_blank" rel="noopener">导航 Map ↗</a>':'')+'</div></div></div></li>').join('')+(HOME[d.md]?'<li class="stop home"><div class="leg walk"><b>回酒店 Back to hotel · '+esc(HOME[d.md][0])+'</b>'+(HOME[d.md][1]?' <span>'+esc(HOME[d.md][1])+'</span>':'')+'</div></li>':'');
  document.getElementById('dnote').innerHTML=d.note?'<p class="note"><b>提醒 Note：</b>'+esc(d.note[0])+'<br><span class="en">'+esc(d.note[1])+'</span></p>':'';
  drawMap(d);
  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.id===d.id));
