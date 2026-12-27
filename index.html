@@ -120,6 +120,11 @@ svg#map{display:block;width:100%;height:auto;max-height:52vh;background:var(--bg
 #menupage{padding-top:18px}
 #menupage h2{margin:0;font-size:clamp(24px,5vw,32px);line-height:1.1}
 .mtip{background:var(--card);border-left:5px solid var(--brown);border-radius:8px;padding:10px 14px;margin:10px 0 4px;font-size:15px}
+.msearch{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 6px;display:flex;gap:10px;align-items:center}
+#mq{flex:1;min-height:46px;font:inherit;font-size:16px;padding:0 14px;border:2px solid var(--ink);border-radius:12px;background:var(--card);color:var(--ink)}
+#mcount{font-size:13px;color:var(--mute);white-space:nowrap}
+#mnone{color:var(--mute);margin:14px 0}
+.mcatw[hidden],.dish[hidden]{display:none}
 .mcat{margin:22px 0 8px;font-size:20px;border-bottom:3px solid var(--ink);padding-bottom:3px}
 .mcat .en{font-size:15px;font-weight:600}
 .mg{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
@@ -140,6 +145,8 @@ svg#map{display:block;width:100%;height:auto;max-height:52vh;background:var(--bg
 <section id="menupage" hidden>
 <h2>点菜 <span class="en">Ordering food in Rome</span></h2>
 <p class="mtip">点一下菜名，会全屏放大意大利文，直接给服务员看。Tap a dish to show its Italian name full-screen to the waiter. 大写音节是重音 CAPITALS mark the stressed syllable.</p>
+<div class="msearch"><input id="mq" type="search" placeholder="搜索菜名、奶酪、意面… Search dishes, cheese, pasta…" aria-label="搜索菜单 Search the menu" autocomplete="off"><span id="mcount" aria-live="polite"></span></div>
+<p id="mnone" hidden>没有找到 No matches</p>
 <div id="mlist"></div>
 </section>
 <div id="show" role="dialog" aria-modal="true" aria-label="给服务员看 Show the waiter"><div class="big" id="sbig"></div><div class="say" id="ssay"></div><div class="zh" id="szh"></div><button class="x" id="sx">关闭 Close</button></div>
@@ -417,7 +424,15 @@ document.getElementById('cp').addEventListener('click',async e=>{
  const txt=days.map(d=>d.md+' '+d.wz+' '+d.zh+' / '+d.en+'\n'+d.stops.map(s=>'  '+s.t+'  '+s.zh+' / '+s.en+(s.addr?'\n     '+s.addr:'')).join('\n')).join('\n\n')+'\n\n'+info.map(c=>c.join('\n  ')).join('\n\n');
  try{await navigator.clipboard.writeText(txt);e.target.textContent='已复制 Copied ✓'}catch(_){e.target.textContent='无法复制 Copy blocked'}});
 
-document.getElementById('mlist').innerHTML=MENU.map((c,ci)=>'<h3 class="mcat">'+esc(c[0])+' <span class="en">'+esc(c[1])+'</span></h3><div class="mg">'+c[2].map((m,mi)=>'<button class="dish" data-c="'+ci+'" data-m="'+mi+'"><div class="itn">'+esc(m[0])+'</div><div class="say">读音 Say: '+esc(m[1])+'</div><div class="zh">'+esc(m[2])+'</div><div class="d">'+esc(m[3])+'</div>'+(m[4]?'<span class="tag">'+esc(m[4])+'</span>':'')+'</button>').join('')+'</div>').join('');
+document.getElementById('mlist').innerHTML=MENU.map((c,ci)=>'<div class="mcatw"><h3 class="mcat">'+esc(c[0])+' <span class="en">'+esc(c[1])+'</span></h3><div class="mg">'+c[2].map((m,mi)=>'<button class="dish" data-c="'+ci+'" data-m="'+mi+'"><div class="itn">'+esc(m[0])+'</div><div class="say">读音 Say: '+esc(m[1])+'</div><div class="zh">'+esc(m[2])+'</div><div class="d">'+esc(m[3])+'</div>'+(m[4]?'<span class="tag">'+esc(m[4])+'</span>':'')+'</button>').join('')+'</div></div>').join('');
+const norm=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[-·'’"]/g,' ').replace(/\s+/g,' ');
+const mq=document.getElementById('mq');
+const doSearch=()=>{const q=norm(mq.value).trim();let n=0,total=0;
+ document.querySelectorAll('#mlist .mcatw').forEach((w,ci)=>{const c=MENU[ci];let any=false;
+  w.querySelectorAll('.dish').forEach(b=>{total++;const m=c[2][+b.dataset.m];const hit=!q||q.split(' ').every(w=>norm([m.join(' '),c[0],c[1]].join(' ')).includes(w));b.hidden=!hit;if(hit){any=true;n++}});
+  w.hidden=!any});
+ document.getElementById('mnone').hidden=n>0;document.getElementById('mcount').textContent=q?n+' / '+total:''};
+mq.addEventListener('input',doSearch);
 const show=document.getElementById('show');
 document.getElementById('mlist').addEventListener('click',e=>{const b=e.target.closest('.dish');if(!b)return;const m=MENU[+b.dataset.c][2][+b.dataset.m];document.getElementById('sbig').textContent=m[0];document.getElementById('ssay').textContent=m[1];document.getElementById('szh').textContent=m[2];show.classList.add('on');document.getElementById('sx').focus()});
 const hide=()=>show.classList.remove('on');
